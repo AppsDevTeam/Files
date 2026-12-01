@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ADT\Files\Tests\Storage;
 
 use ADT\Files\Storage\LocalStorage;
+use ADT\Files\Tests\Fixtures\PassThroughFileWrapper;
 use Exception;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,23 @@ final class LocalStorageTest extends TestCase
 		self::assertSame(8, $storage->getSize('001/a.txt'));
 		self::assertSame('https://example.com/data/001/a.txt', $storage->getUrl('001/a.txt'));
 		self::assertSame(['001/a.txt' => 8], array_map(fn ($i) => $i[0], iterator_to_array($storage->list())));
+	}
+
+	#[Test]
+	public function putWorksThroughUserSpaceFileWrapper(): void
+	{
+		$storage = new LocalStorage($this->dir . '/data');
+		$source = $this->dir . '/source.txt';
+		file_put_contents($source, 'contents');
+
+		PassThroughFileWrapper::register();
+		try {
+			$storage->put('001/a.txt', $source, null, md5('contents'));
+		} finally {
+			PassThroughFileWrapper::unregister();
+		}
+
+		self::assertSame('contents', file_get_contents($storage->getPath('001/a.txt')));
 	}
 
 	#[Test]
