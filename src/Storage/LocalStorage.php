@@ -62,7 +62,10 @@ class LocalStorage implements Storage
 
 			// na soft NFS mountu se chyba zapisu muze ukazat az pri fsync/close - kontrola
 			// kazdeho kroku je to jedine, co dava jistotu, ze data jsou na serveru
-			if ($copied === false || !fflush($out) || !fsync($out)) {
+			// fsync umi jen skutecny soubor - pres uzivatelsky wrapper protokolu file (dg/bypass-finals v testech
+			// projektu) ho PHP odmitne s varovanim, i kdyz data pod nim na disk zapsana jsou
+			$synced = stream_get_meta_data($out)['wrapper_type'] !== 'plainfile' || fsync($out);
+			if ($copied === false || !fflush($out) || !$synced) {
 				fclose($out);
 				throw new Exception('Writing ' . $tmp . ' failed.');
 			}
