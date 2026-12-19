@@ -20,7 +20,7 @@
 		"php": "^8.4",
 		"nette/utils": "^2.2|^3.0|^4.0",
 		"doctrine/orm": "^2.2|^3.0",
-		"adt/doctrine-components": "^3.5",
+		"adt/doctrine-components": "^3.5 || ^4.0",
 		"ext-fileinfo": "*",
 		"symfony/mime": "^6.0 | ^7.0 | ^8.0"
     },
